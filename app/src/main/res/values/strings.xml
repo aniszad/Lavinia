@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Lavinia</string>
+    <string name="title_activity_admin_main">AdminMainActivity</string>
+</resources>
