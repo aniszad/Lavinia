@@ -55,6 +55,7 @@ android {
 }
 
 dependencies {
+
     implementation(libs.androidx.material.icons.extended)
 
     // Constraint Layout
@@ -63,9 +64,11 @@ dependencies {
     // Added Libs
     implementation(libs.coil.compose) // For image loading
 
+    //Firebase
     implementation(libs.firebase.bom.v3274)
+    implementation(platform(libs.firebase.bom))
 
-    // Example Firebase libraries (without version)
+    // Firebase libraries
     implementation (libs.firebase.firestore)
     implementation (libs.firebase.storage)
     implementation(libs.androidx.constraintlayout)
@@ -77,7 +80,6 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
 
     // Retrofit
-    // Retrofit
     implementation(libs.retrofit.v290)
     implementation (libs.converter.gson)
     implementation (libs.androidx.material)
@@ -86,7 +88,6 @@ dependencies {
     implementation (libs.androidx.lifecycle.viewmodel.compose)
 
 
-    implementation(platform(libs.firebase.bom))
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

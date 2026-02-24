@@ -1,5 +1,7 @@
 package com.az.lavinia.di
 
+import android.content.Context
+import com.az.lavinia.data.local.MySharedPreferences
 import com.az.lavinia.data.remote.FirebaseAuth
 import dagger.Module
 import dagger.Provides
@@ -12,6 +14,11 @@ object AdminAuthModule {
     @Provides
     fun provideFirebaseAuth(): FirebaseAuth {
         return FirebaseAuth()
+    }
+
+    @Provides
+    fun provideMySharedPreferences(context: Context): MySharedPreferences {
+        return MySharedPreferences(context)
     }
 
 }

@@ -24,6 +24,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -36,27 +39,32 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.az.lavinia.R
 import com.az.lavinia.domain.model.Pizza
+import com.az.lavinia.presentation.admin.adminmenu.viewmodel.AdminMenuViewModel
+import com.az.lavinia.presentation.user.SharedViewModel
 import com.az.lavinia.presentation.user.menu.ui.components.PizzaCard
+import com.az.lavinia.presentation.user.menu.viewmodel.MenuViewModel
 import com.az.lavinia.ui.theme.Typography
 
 @Composable
 fun MenuScreen(
+    sharedViewModel : SharedViewModel,
     navController: NavHostController,
     innerPadding: PaddingValues
 ) {
     val searchQuery = remember { mutableStateOf("") }
+    val menuViewModel: MenuViewModel = hiltViewModel()
+    val pizzaListResult by menuViewModel.pizzasList.collectAsState()
 
-    val pizzaList: List<Pizza> = listOf(
-        Pizza(1, "Margherita", "Classic pizza with tomato sauce and cheese", 8.99, ""),
-        Pizza(2, "Pepperoni", "Spicy pepperoni with mozzarella cheese", 9.99, ""),
-        Pizza(3, "Vegetarian", "Loaded with fresh vegetables and herbs", 10.99, "")
-    ).filter {
+    val pizzaList = (pizzaListResult?.getOrNull() ?: emptyList()).filter {
         it.name.contains(searchQuery.value, ignoreCase = true)
     }
-
+    LaunchedEffect(Unit) {
+        menuViewModel.getPizzasList()
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -122,7 +130,10 @@ fun MenuScreen(
                         .fillMaxSize()
                 ) {
                     items(pizzaList) { pizza ->
-                        PizzaCard(pizzaName = pizza.name)
+                        PizzaCard(pizza = pizza, onOrderClicked = {
+                            sharedViewModel.setSelectedPizza(pizza)
+                            navController.navigate("order_pizza_screen")
+                        })
                     }
                 }
             }
@@ -179,7 +190,9 @@ fun DynamicSlimSearchBar(
 @Preview
 @Composable
 fun MenuScreenPreview() {
+    val sharedViewModel : SharedViewModel = hiltViewModel() // Use Hilt to get the ViewModel instance
     MenuScreen(
+        sharedViewModel = sharedViewModel,
         navController = NavHostController(context = LocalContext.current), // Replace with actual NavHostController in real app
         innerPadding = PaddingValues(0.dp)
     )

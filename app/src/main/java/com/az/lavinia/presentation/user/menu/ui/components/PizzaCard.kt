@@ -1,12 +1,11 @@
 package com.az.lavinia.presentation.user.menu.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,82 +14,161 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.az.lavinia.R
+import com.az.lavinia.domain.model.Pizza
 import com.az.lavinia.ui.theme.YellowAccent
+import com.az.lavinia.ui.theme.DarkGray
+import com.az.lavinia.ui.theme.TomatoRed
 
 @Composable
-fun PizzaCard(pizzaName: String) {
+fun PizzaCard(
+    pizza: Pizza,
+    onOrderClicked: () -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(0.dp),
-        border = BorderStroke(1.dp, Color.Black),
+        elevation = CardDefaults.cardElevation(4.dp),
+        shape = RoundedCornerShape(16.dp)
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Image(
-                painter = painterResource(id = R.drawable.pizzamargherita),
-                contentDescription = null,
+        Row(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            // Pizza Image with rounded corners
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth(0.36f)
-                    .height(140.dp),
-                contentScale = ContentScale.Crop
-            )
+                    .fillMaxWidth(0.4f)
+                    .height(150.dp)
+                    .padding(12.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = getDrawableResIdForPizza(pizza.name)),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(126.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop
+                )
+            }
 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(140.dp)
-                    .padding(8.dp),
+                    .height(150.dp)
+                    .padding(vertical = 12.dp, horizontal = 8.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
-                    Text(text = pizzaName, style = MaterialTheme.typography.titleMedium)
-                    Text(text = "Delicious and cheesy!", style = MaterialTheme.typography.bodyMedium)
+                Column(
+                    modifier = Modifier.padding(end = 8.dp)
+                ) {
+                    Text(
+                        text = pizza.name,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = DarkGray
+                        ),
+                        maxLines = 2
+                    )
+
+                    Text(
+                        text = pizza.description,
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = DarkGray.copy(alpha = 0.7f)
+                        ),
+                        modifier = Modifier.padding(top = 4.dp),
+                        maxLines = 2
+                    )
+
+                    Row(
+                        modifier = Modifier.padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "${ pizza.price} lei",
+                            style = MaterialTheme.typography.titleSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = TomatoRed
+                            )
+                        )
+                    }
                 }
 
-                TextButton(
-                    onClick = { /* Handle order click */ },
+                // Order Button
+                ElevatedButton(
+                    onClick = { onOrderClicked.invoke() },
                     modifier = Modifier
                         .align(Alignment.End)
-                        .wrapContentSize()
-                        .defaultMinSize(minHeight = 1.dp),
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = Color.Black,
+                        .wrapContentSize(),
+                    colors = ButtonDefaults.elevatedButtonColors(
                         containerColor = YellowAccent,
-                        disabledContentColor = YellowAccent.copy(alpha = 0.5f)
+                        contentColor = Color.Black
                     ),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                    shape = RoundedCornerShape(90.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    elevation = ButtonDefaults.elevatedButtonElevation(
+                        defaultElevation = 2.dp,
+                        pressedElevation = 4.dp
+                    )
                 ) {
                     Text(
                         text = "Order Now",
                         fontSize = 11.sp,
-                        style = MaterialTheme.typography.labelSmall
+                        fontWeight = FontWeight.Medium
                     )
                 }
             }
         }
     }
-
 }
-
+@Composable
+fun getDrawableResIdForPizza(name: String): Int {
+    val lowerName = name.lowercase()
+    return when {
+        "canibala" in lowerName -> R.drawable.canibala
+        "capriciosa" in lowerName -> R.drawable.capriciosa
+        "carbonara" in lowerName -> R.drawable.carbonara
+        "crispy" in lowerName -> R.drawable.crispy
+        "diavola" in lowerName -> R.drawable.diavola
+        "junior" in lowerName -> R.drawable.junior
+        "margherita" in lowerName -> R.drawable.margherita
+        "prosciutto" in lowerName && "funghi" in lowerName -> R.drawable.prosciutto_e_funghi
+        "quattro" in lowerName && "formaggi" in lowerName -> R.drawable.quattro_formaggi
+        "quattro" in lowerName && "stagioni" in lowerName -> R.drawable.quattro_stagioni
+        "salami" in lowerName -> R.drawable.salami
+        "tonno" in lowerName && "cipolla" in lowerName -> R.drawable.tonno_e_cipolla
+        "vegetariana" in lowerName -> R.drawable.vegetariana
+        "lavinia" in lowerName -> R.drawable.lavinia
+        else -> R.drawable.placeholder_pizza
+    }
+}
 @Preview
 @Composable
 fun PizzaCardPreview() {
-    PizzaCard(pizzaName = "Margherita Pizza")
+    PizzaCard(
+        pizza = Pizza(
+            id = "1",
+            name = "Margherita",
+            description = "Classic pizza with tomato sauce and cheese",
+            price = 8.99,
+            imageUrl = ""
+        ),
+        onOrderClicked = {}
+    )
 }

@@ -3,6 +3,7 @@ package com.az.lavinia.presentation.admin.adminauth.viewmodel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.az.lavinia.data.local.MySharedPreferences
 import com.az.lavinia.domain.model.Admin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +15,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 open class AuthViewModel @Inject constructor(
-    private val authRepo: AuthRepository
+    private val authRepo: AuthRepository,
 ) : ViewModel() {
 
     private val _loginState = MutableStateFlow<Result<String>?>(null)
@@ -29,4 +30,6 @@ open class AuthViewModel @Inject constructor(
     fun updateSignInLoading(isLoading: Boolean) {
         _isSigninLoading.value = isLoading
     }
+
+    fun isAdminLoggedIn() = authRepo.isAdminLoggedIn()
 }

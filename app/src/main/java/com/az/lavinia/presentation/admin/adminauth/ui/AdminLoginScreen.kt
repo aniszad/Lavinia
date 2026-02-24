@@ -1,6 +1,5 @@
-package com.az.lavinia.presentation.admin.adminauth
+package com.az.lavinia.presentation.admin.adminauth.ui
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -40,7 +39,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.az.lavinia.data.remote.Result
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.OutlinedTextField
@@ -49,20 +47,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.constraintlayout.compose.ConstraintLayout
-import com.az.lavinia.presentation.admin.adminauth.components.LoadingDialog
+import com.az.lavinia.presentation.admin.adminauth.ui.components.LoadingDialog
 import com.az.lavinia.presentation.admin.adminauth.state.SignInFormState
 import com.az.lavinia.presentation.admin.adminauth.viewmodel.AuthViewModel
 import com.az.lavinia.ui.theme.LaviniaTheme
-import com.az.lavinia.ui.theme.NavigationGreen
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.ui.draw.paint
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.hilt.navigation.compose.hiltViewModel
-import com.az.lavinia.R
+import com.az.lavinia.data.local.MySharedPreferences
 import com.az.lavinia.data.remote.FirebaseAuth
 import com.az.lavinia.domain.repository.AuthRepository
+import com.az.lavinia.ui.theme.BackgroundGray
+import com.az.lavinia.ui.theme.BaselGreen
 
 @Composable
 fun AdminLoginScreen(
@@ -73,6 +68,12 @@ fun AdminLoginScreen(
     val signInState by authViewModel.loginState.collectAsState()
     val isLoading by authViewModel.isSigninLoading.collectAsState()
 
+    LaunchedEffect(Unit) {
+        val isAdminLoggedIn = authViewModel.isAdminLoggedIn()
+        if (isAdminLoggedIn) {
+            onLoginSuccess.invoke()
+        }
+    }
     fun validatePassword(password: String): String? {
         return when {
             password.isBlank() -> "Password is required"
@@ -107,11 +108,7 @@ fun AdminLoginScreen(
     LaviniaTheme {
         Box(
             modifier = Modifier
-                .paint(
-                    painter = painterResource(id = R.drawable.pizza_backg), // Replace with your drawable
-                    contentScale = ContentScale.Crop
-                )
-                .background(Color.DarkGray.copy(alpha = 0.6f))
+                .background(BackgroundGray)
         ) {
             Column(
                 modifier = Modifier
@@ -179,7 +176,7 @@ fun AdminLoginScreen(
                                         focusedContainerColor = Color.Transparent,
                                         unfocusedTextColor = Color.White,
                                         focusedTextColor = Color.White,
-                                        focusedBorderColor = NavigationGreen,
+                                        focusedBorderColor = BaselGreen,
                                     ),
                                     label = { Text("Email", color = Color.White, fontSize = 13.sp) },
                                     keyboardOptions = KeyboardOptions.Default.copy(
@@ -209,7 +206,7 @@ fun AdminLoginScreen(
                                         focusedContainerColor = Color.Transparent,
                                         unfocusedTextColor = Color.White,
                                         focusedTextColor = Color.White,
-                                        focusedBorderColor = NavigationGreen,
+                                        focusedBorderColor = BaselGreen,
                                     ),
                                     label = { Text("Password", color = Color.White, fontSize = 13.sp) },
                                     keyboardOptions = KeyboardOptions.Default.copy(
@@ -243,7 +240,7 @@ fun AdminLoginScreen(
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                     colors = ButtonColors(
-                                        containerColor = NavigationGreen,
+                                        containerColor = BaselGreen,
                                         contentColor = Color.White,
                                         disabledContentColor = Color.White,
                                         disabledContainerColor = Color.Gray
@@ -297,7 +294,7 @@ fun AdminLoginScreen(
 @Composable
 fun AdminLoginPreview() {
     LaviniaTheme {
-        val authRepo = AuthRepository(FirebaseAuth())
+        val authRepo = AuthRepository(FirebaseAuth(), MySharedPreferences(LocalContext.current))
         AdminLoginScreen(
             authViewModel = AuthViewModel(authRepo)
         )

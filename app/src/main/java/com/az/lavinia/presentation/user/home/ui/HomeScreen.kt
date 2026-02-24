@@ -5,22 +5,10 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,17 +17,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -50,14 +34,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import coil.compose.AsyncImage
 import com.az.lavinia.R
-import com.az.lavinia.domain.model.Person
 import com.az.lavinia.domain.model.Pizza
 import com.az.lavinia.presentation.admin.AdminMainActivity
-import com.az.lavinia.presentation.user.home.ui.components.PersonnelItem
 import com.az.lavinia.presentation.user.home.ui.components.PizzaItem
+import com.az.lavinia.presentation.user.home.viewmodel.HomeViewModel
 import com.az.lavinia.ui.theme.BackgroundGray
 import com.az.lavinia.ui.theme.LaviniaTheme
 import com.az.lavinia.ui.theme.YellowAccent
@@ -67,8 +50,18 @@ fun HomeScreen(
     navHostController: NavHostController,
     innerPadding: PaddingValues
 ) {
+    val homeViewModel: HomeViewModel = hiltViewModel()
     val scrollState = rememberScrollState()
     val context = LocalContext.current
+    val pizzaListResult by homeViewModel.pizzasList.collectAsState()
+    val pizzaList = pizzaListResult?.getOrNull() ?: emptyList()
+    val todaySpecial by homeViewModel.todaySpecial.collectAsState()
+    val todaySpecialPizza = todaySpecial?.getOrNull()
+    LaunchedEffect(Unit) {
+        homeViewModel.getPizzasList()
+        homeViewModel.getTodaysSpecial()
+    }
+
     Column(
         modifier = Modifier
             .padding(
@@ -81,42 +74,25 @@ fun HomeScreen(
         StoreHeaderWithFAB()
         Spacer(modifier = Modifier.height(16.dp))
         PizzaList(
-            listOf(
-                Pizza(
-                    id = 1,
-                    name = "Margherita",
-                    description = "Classic pizza with tomato sauce and cheese",
-                    price = 8.99,
-                    imageUrl = ""
-                ),
-                Pizza(
-                    id = 2,
-                    name = "Pepperoni",
-                    description = "Spicy pepperoni with mozzarella cheese",
-                    price = 9.99,
-                    imageUrl = ""
-                ),
-                Pizza(
-                    id = 3,
-                    name = "Vegetarian",
-                    description = "Loaded with fresh vegetables and herbs",
-                    price = 10.99,
-                    imageUrl = ""
-                )
-            )
+            pizzaList
         )
         Spacer(modifier = Modifier.height(16.dp))
-        TodaySpecial(
-            Pizza(
-                id = 4,
-                name = "Today's Special",
-                description = "A surprise pizza of the day!",
-                price = 12.99,
-                imageUrl = ""
+        if (todaySpecialPizza != null) {
+            TodaySpecial(todaySpecialPizza)
+        } else {
+            Text(
+                "No special pizza for today",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                textAlign = TextAlign.Center,
+                fontSize = 16.sp,
+                color = Color.Gray
             )
-        )
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
-        PersonnelList()
+        StoreGallerySection()
         Spacer(modifier = Modifier.height(16.dp))
         Contacts()
         Spacer(modifier = Modifier.height(16.dp))
@@ -174,7 +150,6 @@ fun StoreHeaderWithFAB() {
             }
         }
 
-        // FloatingActionButton manually positioned at bottom end of Card
         FloatingActionButton(
             onClick = {
                 // Example: Open phone dialer with a number
@@ -234,59 +209,228 @@ fun TodaySpecial(pizza: Pizza) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(200.dp)
+                .height(200.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.White
+            ),
         ) {
-            if (pizza.imageUrl.isNotEmpty()) {
-                AsyncImage(
-                    model = pizza.imageUrl,
+                Image(
+                    painter = painterResource(getDrawableResIdForPizza(pizza.name)),
                     contentDescription = pizza.name,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(180.dp),
-                    contentScale = ContentScale.FillBounds
+                    contentScale = ContentScale.Fit
                 )
-            }
         }
         Spacer(modifier = Modifier.height(8.dp))
-        Text(pizza.name, fontSize = 12.sp, color = Color.Black)
-        Text(pizza.description, fontSize = 12.sp, color = Color.Black)
+        Text(pizza.name, fontSize = 12.sp, color = Color.Black, fontWeight = FontWeight.Bold)
+        Text(pizza.description, fontSize = 12.sp, color = Color.Black, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
 
 @Composable
-fun PersonnelList() {
-    Text(
-        modifier = Modifier.padding(16.dp),
-        text = "Our Personnel",
-        fontSize = 20.sp,
-        fontWeight = FontWeight.Bold
-    )
-    val personnel = remember {
-        listOf(
-            Person(
-                id = 1,
-                name = "John Doe",
-                imageUrl = ""
-            ),
-            Person(
-                id = 2,
-                name = "Jane Smith",
-                imageUrl = ""
-            ),
-            Person(
-                id = 3,
-                name = "Alice Johnson",
-                imageUrl = ""
-            )
+fun getDrawableResIdForPizza(name: String): Int {
+    val lowerName = name.lowercase()
+    return when {
+        "canibala" in lowerName -> R.drawable.canibala
+        "capriciosa" in lowerName -> R.drawable.capriciosa
+        "carbonara" in lowerName -> R.drawable.carbonara
+        "crispy" in lowerName -> R.drawable.crispy
+        "diavola" in lowerName -> R.drawable.diavola
+        "junior" in lowerName -> R.drawable.junior
+        "margherita" in lowerName -> R.drawable.margherita
+        "prosciutto" in lowerName && "funghi" in lowerName -> R.drawable.prosciutto_e_funghi
+        "quattro" in lowerName && "formaggi" in lowerName -> R.drawable.quattro_formaggi
+        "quattro" in lowerName && "stagioni" in lowerName -> R.drawable.quattro_stagioni
+        "salami" in lowerName -> R.drawable.salami
+        "tonno" in lowerName && "cipolla" in lowerName -> R.drawable.tonno_e_cipolla
+        "vegetariana" in lowerName -> R.drawable.vegetariana
+        "lavinia" in lowerName -> R.drawable.lavinia
+        else -> R.drawable.placeholder_pizza
+    }
+}
+
+@Composable
+fun StoreGallerySection() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+    ) {
+        //main title
+        Text(
+            text = "Our Restaurant",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+
+        Text(
+            text = "Take a look inside our cozy pizzeria",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
+
+        //gallery images in grid view
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.height(400.dp) // maybe make this bigger later
+        ) {
+            items(4) { index ->
+                GalleryImageCard(imageIndex = index + 1)
+            }
+        }
+    }
+}
+
+@Composable
+fun GalleryImageCard(imageIndex: Int) {
+    val context = LocalContext.current
+    // get image from drawable folder
+    val imageResource = remember(imageIndex) {
+        context.resources.getIdentifier(
+            "im_store_$imageIndex",
+            "drawable",
+            context.packageName
         )
     }
 
-    LazyRow(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(1f),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        shape = RoundedCornerShape(12.dp)
     ) {
-        items(personnel) { person ->
-            PersonnelItem(person)
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            if (imageResource != 0) {
+                Image(
+                    painter = painterResource(id = imageResource),
+                    contentDescription = "Restaurant Image $imageIndex",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+
+                //add dark overlay at bottom
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    Color.Black.copy(alpha = 0.3f) // slight dark overlay
+                                ),
+                                startY = 0f,
+                                endY = Float.POSITIVE_INFINITY
+                            )
+                        )
+                )
+            } else {
+                //show placeholder when image doesnt exist
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Image,
+                        contentDescription = "Image placeholder",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+//horizontal scroll version - takes less space
+@Composable
+fun StoreGalleryHorizontalSection() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+    ) {
+        Text(
+            text = "Our Restaurant",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+
+        Text(
+            text = "Take a look inside our cozy pizzeria",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
+
+        // gallery with horizontal scroll
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = 4.dp)
+        ) {
+            items(6) { index ->
+                GalleryImageCardHorizontal(imageIndex = index + 1)
+            }
+        }
+    }
+}
+
+@Composable
+fun GalleryImageCardHorizontal(imageIndex: Int) {
+    val context = LocalContext.current
+    val imageResource = remember(imageIndex) {
+        context.resources.getIdentifier(
+            "image$imageIndex",
+            "drawable",
+            context.packageName
+        )
+    }
+
+    Card(
+        modifier = Modifier
+            .width(160.dp)
+            .height(120.dp)
+            .clickable {
+                // add click later
+            },
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        if (imageResource != 0) {
+            Image(
+                painter = painterResource(id = imageResource),
+                contentDescription = "Restaurant Image $imageIndex",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            //placeholder image
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Image,
+                    contentDescription = "Image placeholder",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
         }
     }
 }
@@ -313,7 +457,6 @@ fun Contacts() {
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Header Section
             Text(
                 text = "Get in Touch",
                 fontSize = 24.sp,
@@ -353,10 +496,10 @@ fun Contacts() {
                 ContactItem(
                     icon = Icons.Default.Email,
                     title = "Email Us",
-                    subtitle = "hello@company.com",
+                    subtitle = "lamineboudjema433@gmail.com",
                     onClick = {
                         val intent = Intent(Intent.ACTION_SENDTO).apply {
-                            data = Uri.parse("mailto:hello@company.com")
+                            data = Uri.parse("lamineboudjema433@gmail.com")
                         }
                         context.startActivity(intent)
                     },
@@ -370,10 +513,10 @@ fun Contacts() {
             ContactItem(
                 icon = Icons.Default.LocationOn,
                 title = "Visit Us",
-                subtitle = "123 Business Street, City Center",
+                subtitle = "Strada cozia nr5",
                 onClick = {
                     val intent = Intent(Intent.ACTION_VIEW).apply {
-                        data = Uri.parse("geo:0,0?q=123+Business+Street,+City+Center")
+                        data = Uri.parse("geo:0,0?q=Strada+cozia+nr5")
                     }
                     context.startActivity(intent)
                 },

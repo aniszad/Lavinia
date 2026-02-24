@@ -39,8 +39,27 @@ class FirebaseAuth {
             Result.success(true)
         } else {
             Result.failure(Exception("User not found"))
-
         }
+    }
+
+    suspend fun signInAnonymously(): Result<String> {
+        return try {
+            val authResult = auth.signInAnonymously().await()
+            val firebaseUser: FirebaseUser? = authResult.user
+            if (firebaseUser != null) {
+                Result.success(firebaseUser.uid)
+            } else {
+                Log.e("Sign in", "Anonymous user not found")
+                Result.failure(Exception("Anonymous user not found"))
+            }
+        } catch (e: Exception) {
+            Log.e("Sign in", e.stackTraceToString())
+            Result.failure(e)
+        }
+    }
+
+    fun getCurrentUserId(): String? {
+        return auth.currentUser?.uid
     }
 
 }

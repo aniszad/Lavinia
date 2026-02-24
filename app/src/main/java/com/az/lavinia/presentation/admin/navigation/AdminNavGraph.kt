@@ -7,10 +7,11 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.az.lavinia.presentation.admin.adminauth.AdminLoginScreen
+import com.az.lavinia.presentation.admin.adminauth.ui.AdminLoginScreen
 import com.az.lavinia.presentation.admin.adminauth.viewmodel.AuthViewModel
-import com.az.lavinia.presentation.admin.adminmenu.AdminMenuScreen
-import com.az.lavinia.presentation.admin.liveorders.LiveOrdersScreen
+import com.az.lavinia.presentation.admin.adminmenu.ui.AddNewPizzaScreen
+import com.az.lavinia.presentation.admin.adminmenu.ui.AdminMenuScreen
+import com.az.lavinia.presentation.admin.liveorders.ui.LiveOrdersScreen
 
 @Composable
 fun AdminNavGraph(
@@ -34,12 +35,20 @@ fun AdminNavGraph(
             )
         }
         composable(AdminRoutes.LiveOrders.route) {
-            LiveOrdersScreen()
+            LiveOrdersScreen(
+                navHostController = navController,
+                innerPadding = innerPadding,
+            )
         }
         composable(AdminRoutes.AdminMenu.route) {
             AdminMenuScreen(
                 navController = navController,
                 innerPadding = innerPadding
+            )
+        }
+        composable(AdminRoutes.AdminAddNewPizza.route) {
+            AddNewPizzaScreen(
+                navHostController = navController, innerPadding = innerPadding
             )
         }
     }
